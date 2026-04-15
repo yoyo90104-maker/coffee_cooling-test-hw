@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>咖啡冷卻互動評量｜最終穩定版</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", Arial, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+    body {
+      overflow: hidden;
+    }
+
+    .app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 16px;
+      max-width: 1460px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      flex: 0 0 auto;
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      padding: 22px 24px;
+    }
+    .eyebrow {
+      color: #f08ca0;
+      letter-spacing: 0.2em;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+      color: #0f172a;
+      font-weight: 800;
+    }
+    .subtitle {
+      margin-top: 10px;
+      font-size: 15px;
+      line-height: 1.8;
+      color: #64748b;
+    }
+    .scenario {
+      margin-top: 14px;
+      background: #f1f5f9;
+      border-radius: 18px;
+      padding: 14px 16px;
+      line-height: 1.9;
+      color: #334155;
+    }
+
+    .main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      gap: 16px;
+    }
+
+    .pane {
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .left {
+      flex: 0 0 44%;
+    }
+    .right {
+      flex: 1 1 56%;
+    }
+    .scroll {
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 20px;
+      overscroll-behavior: contain;
+    }
+
+    .section {
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .section:last-child {
+      margin-bottom: 0;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .section-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #fee2e2;
+      color: #e11d48;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .note {
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.8;
+    }
+
+    .hero {
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 55%, #ffffff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .hero-icon {
+      font-size: 64px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .hero-sub {
+      margin-top: 6px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .qcard {
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .qmeta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .qnum {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      background: #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .qscore {
+      font-size: 12px;
+      font-weight: 700;
+      background: #ede9fe;
+      color: #6d28d9;
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .qtitle {
+      font-weight: 700;
+      line-height: 1.9;
+      color: #0f172a;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    .option-btn, .method-btn {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: white;
+      padding: 11px 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-size: 15px;
+      color: #334155;
+      margin-top: 8px;
+    }
+    .option-btn.active, .method-btn.active {
+      background: #0f172a;
+      color: white;
+      border-color: #0f172a;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+    }
+    .option-btn.correct {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: #065f46;
+    }
+    .option-btn.wrong {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #9f1239;
+    }
+    .feedback {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #64748b;
+    }
+
+    .soft {
+      background: #f1f5f9;
+      border-radius: 18px;
+      padding: 14px;
+      line-height: 1.8;
+      color: #334155;
+    }
+
+    .method-grid, .info-grid, .compare-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .method-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .info-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .compare-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .slider-row {
+      margin-top: 14px;
+    }
+    .slider-row:first-child {
+      margin-top: 0;
+    }
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #475569;
+    }
+    .slider-row .value {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    input[type=range] {
+      width: 100%;
+      accent-color: #0f172a;
+      cursor: pointer;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 18px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .btn.primary {
+      background: #0f172a;
+      color: white;
+    }
+    .btn.secondary {
+      background: white;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .alert {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .info-card {
+      background: #f1f5f9;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .info-title {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+    .info-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .tempbar {
+      margin-top: 12px;
+    }
+    .tempbar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #475569;
+    }
+    .tempbar-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .tempbar-fill {
+      height: 100%;
+      background: #0f172a;
+      border-radius: 999px;
+    }
+    .tempbar.highlight .tempbar-head strong {
+      color: #e11d48;
+    }
+
+    .compare-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      background: white;
+    }
+    .compare-card.best {
+      background: #ecfdf5;
+      border-color: #86efac;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    .score-box {
+      border: 1px solid #bbf7d0;
+      background: #ecfdf5;
+      color: #065f46;
+      border-radius: 18px;
+      padding: 16px;
+      line-height: 1.8;
+      margin-top: 16px;
+    }
+    .score-big {
+      font-size: 32px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 1080px) {
+      body {
+        overflow: auto;
+      }
+      .app {
+        height: auto;
+      }
+      .main {
+        display: block;
+      }
+      .left, .right {
+        flex: none;
+      }
+      .pane {
+        margin-bottom: 16px;
+      }
+      .scroll {
+        height: auto;
+        overflow: visible;
+      }
+      .method-grid, .info-grid, .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="eyebrow">SCENARIO CASE</div>
+      <h1 class="title">咖啡冷卻互動評量｜5題版</h1>
+      <div class="subtitle">請依題目敘述進行模擬操作，再依結果判斷答案。每題 20 分，總分 100 分。</div>
+      <div class="scenario">
+        小新剛泡好一杯熱咖啡，覺得太燙了。他想知道：
+        <strong style="color:#0f172a;">要怎麼做，才能讓咖啡在幾分鐘內降到比較適合入口的溫度？</strong>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="pane left">
+        <div class="scroll">
+          <div class="section">
+            <div class="section-head">
+              <div class="section-num">01</div>
+              <h2 class="section-title">題目與作答</h2>
+            </div>
+            <div class="note">請搭配右側模擬結果完成 5 題。第 1 題與第 3 題需要先依題目條件自行操作模擬器。</div>
+
+            <div class="qcard">
+              <div class="qmeta"><div class="qnum">第 1 題</div><div class="qscore">20 分</div></div>
+              <div class="qtitle">請先將條件設定為：咖啡初始溫度 80°C、牛奶溫度 8°C、牛奶量 20 mL、等待時間 5 分鐘、攪拌強度 50%。在上述條件下，哪一種冷卻方法的最終溫度最低？</div>
+              <div class="question-options" data-question="q1">
+                <button class="option-btn" data-value="A">A. 先加牛奶</button>
+                <button class="option-btn" data-value="B">B. 稍後加牛奶</button>
+                <button class="option-btn" data-value="C">C. 持續攪拌</button>
+              </div>
+              <div class="feedback" id="q1Feedback"></div>
+            </div>
+
+            <div class="qcard">
+              <div class="qmeta"><div class="qnum">第 2 題</div><div class="qscore">20 分</div></div>
+              <div class="qtitle">在這個模擬中，哪一項屬於操作變因？</div>
+              <div class="question-options" data-question="q2">
+                <button class="option-btn" data-value="A">A. 冷卻方式</button>
+                <button class="option-btn" data-value="B">B. 咖啡最終溫度</button>
+                <button class="option-btn" data-value="C">C. 是否達到可飲用溫度</button>
+                <button class="option-btn" data-value="D">D. 結果說明文字</button>
+              </div>
+              <div class="feedback" id="q2Feedback"></div>
+            </div>
+
+            <div class="qcard">
+              <div class="qmeta"><div class="qnum">第 3 題</div><div class="qscore">20 分</div></div>
+              <div class="qtitle">在不能加入牛奶（牛奶量為 0 mL）且等待時間固定為 5 分鐘的條件下，請透過模擬比較不同攪拌強度的效果。哪一種攪拌方式能使咖啡的最終溫度最低？</div>
+              <div class="question-options" data-question="q3">
+                <button class="option-btn" data-value="A">A. 不攪拌</button>
+                <button class="option-btn" data-value="B">B. 輕微攪拌（約30%）</button>
+                <button class="option-btn" data-value="C">C. 強力攪拌（約80%）</button>
+                <button class="option-btn" data-value="D">D. 三者效果相同</button>
+              </div>
+              <div class="feedback" id="q3Feedback"></div>
+            </div>
+
+            <div class="qcard">
+              <div class="qmeta"><div class="qnum">第 4 題</div><div class="qscore">20 分</div></div>
+              <div class="qtitle">若將咖啡初始溫度由 80°C 提高到 90°C，而牛奶溫度、牛奶量、等待時間與攪拌強度都保持不變，最終溫度最可能出現什麼變化？</div>
+              <div class="question-options" data-question="q4">
+                <button class="option-btn" data-value="A">A. 最終溫度會變高</button>
+                <button class="option-btn" data-value="B">B. 最終溫度會變低</button>
+                <button class="option-btn" data-value="C">C. 不會改變</button>
+                <button class="option-btn" data-value="D">D. 無法判斷</button>
+              </div>
+              <div class="feedback" id="q4Feedback"></div>
+            </div>
+
+            <div class="qcard">
+              <div class="qmeta"><div class="qnum">第 5 題</div><div class="qscore">20 分</div></div>
+              <div class="qtitle">為什麼「稍後加牛奶」通常會比「先加牛奶」更有效降低溫度？</div>
+              <div class="question-options" data-question="q5">
+                <button class="option-btn" data-value="A">A. 因為牛奶會讓咖啡停止散熱</button>
+                <button class="option-btn" data-value="B">B. 因為先保持較大溫差可先快速散熱，再由牛奶進一步降溫</button>
+                <button class="option-btn" data-value="C">C. 因為牛奶顏色影響溫度</button>
+                <button class="option-btn" data-value="D">D. 因為攪拌會讓熱消失</button>
+              </div>
+              <div class="feedback" id="q5Feedback"></div>
+            </div>
+
+            <div class="buttons">
+              <button class="btn primary" id="submitBtn">送出答案</button>
+              <button class="btn secondary" id="clearAnswersBtn">清除答案</button>
+            </div>
+
+            <div class="score-box" id="scoreSection" style="display:none;">
+              你的總分是 <span class="score-big" id="scoreValue">0</span> / 100。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane right">
+        <div class="scroll">
+          <div class="hero">
+            <div>
+              <div class="hero-icon">☕</div>
+              <div class="hero-title">一邊看題，一邊操作</div>
+              <div class="hero-sub">右側隨時調整，左側同步作答</div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <div class="section-num">02</div>
+              <h2 class="section-title">操作模擬實驗</h2>
+            </div>
+
+            <div class="soft" style="margin-bottom:14px;">
+              先選擇冷卻策略，再調整滑桿。你可以反覆模擬，觀察三種方法的差異。
+            </div>
+
+            <div class="method-grid">
+              <button class="method-btn" data-method="before">先加牛奶</button>
+              <button class="method-btn active" data-method="after">稍後加牛奶</button>
+              <button class="method-btn" data-method="stir">持續攪拌</button>
+            </div>
+
+            <div class="soft" style="margin-top:16px;">
+              <div class="slider-row">
+                <label><span>咖啡初始溫度</span><span class="value" id="initialTempVal">65 °C</span></label>
+                <input id="initialTemp" type="range" min="65" max="95" step="1" value="65">
+              </div>
+              <div class="slider-row">
+                <label><span>牛奶溫度</span><span class="value" id="milkTempVal">4 °C</span></label>
+                <input id="milkTemp" type="range" min="4" max="30" step="1" value="4">
+              </div>
+              <div class="slider-row">
+                <label><span>牛奶量</span><span class="value" id="milkAmountVal">0 mL</span></label>
+                <input id="milkAmount" type="range" min="0" max="40" step="1" value="0">
+              </div>
+              <div class="slider-row">
+                <label><span>等待時間</span><span class="value" id="waitMinutesVal">1 分鐘</span></label>
+                <input id="waitMinutes" type="range" min="1" max="10" step="1" value="1">
+              </div>
+              <div class="slider-row">
+                <label><span>攪拌強度</span><span class="value" id="stirStrengthVal">0 %</span></label>
+                <input id="stirStrength" type="range" min="0" max="100" step="5" value="0">
+              </div>
+            </div>
+
+            <div class="buttons">
+              <button class="btn primary" id="simulateBtn">進行模擬</button>
+              <button class="btn secondary" id="resetBtn">全部重設</button>
+            </div>
+
+            <div class="alert" id="modeHint">請先依左側題目條件自行調整右側模擬器，再根據結果作答。</div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <div class="section-num">03</div>
+              <h2 class="section-title">模擬結果</h2>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-card">
+                <div class="info-title">目前方法</div>
+                <div class="info-value" id="methodLabel">稍後加牛奶</div>
+              </div>
+              <div class="info-card">
+                <div class="info-title">最終溫度</div>
+                <div class="info-value" id="finalTempValue">0.0 °C</div>
+                <div class="note" id="drinkableText"></div>
+              </div>
+            </div>
+
+            <div class="soft" id="methodExplanation" style="margin-top:16px;"></div>
+
+            <div id="tempBars"></div>
+
+            <div class="compare-grid" style="margin-top:18px;">
+              <div class="compare-card" id="beforeCard">
+                <div style="font-weight:700;">先加牛奶</div>
+                <div style="font-size:34px; font-weight:800; margin-top:6px;" id="beforeTemp">0.0°C</div>
+                <div class="note" id="beforeState">仍偏燙</div>
+                <div class="badge" id="beforeBest" style="display:none;">本輪最佳策略</div>
+              </div>
+              <div class="compare-card" id="afterCard">
+                <div style="font-weight:700;">後加牛奶</div>
+                <div style="font-size:34px; font-weight:800; margin-top:6px;" id="afterTemp">0.0°C</div>
+                <div class="note" id="afterState">仍偏燙</div>
+                <div class="badge" id="afterBest" style="display:none;">本輪最佳策略</div>
+              </div>
+              <div class="compare-card" id="stirCard">
+                <div style="font-weight:700;">持續攪拌</div>
+                <div style="font-size:34px; font-weight:800; margin-top:6px;" id="stirTemp">0.0°C</div>
+                <div class="note" id="stirState">仍偏燙</div>
+                <div class="badge" id="stirBest" style="display:none;">本輪最佳策略</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const roomTemp = 25;
+      const targetDrinkable = 60;
+      let selectedMethod = "after";
+      let submitted = false;
+      let answers = { q1: "", q2: "", q3: "", q4: "", q5: "" };
+
+      const ids = [
+        "initialTemp","milkTemp","milkAmount","waitMinutes","stirStrength",
+        "initialTempVal","milkTempVal","milkAmountVal","waitMinutesVal","stirStrengthVal",
+        "methodLabel","finalTempValue","drinkableText","methodExplanation","tempBars",
+        "beforeTemp","afterTemp","stirTemp","beforeState","afterState","stirState",
+        "beforeBest","afterBest","stirBest","beforeCard","afterCard","stirCard",
+        "scoreSection","scoreValue","modeHint",
+        "q1Feedback","q2Feedback","q3Feedback","q4Feedback","q5Feedback"
+      ];
+      const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+
+      function bindSlider(id, unit) {
+        const input = el[id];
+        const out = el[id + "Val"];
+        function render() { out.textContent = input.value + " " + unit; }
+        input.addEventListener("input", render);
+        render();
+      }
+
+      bindSlider("initialTemp", "°C");
+      bindSlider("milkTemp", "°C");
+      bindSlider("milkAmount", "mL");
+      bindSlider("waitMinutes", "分鐘");
+      bindSlider("stirStrength", "%");
+
+      document.querySelectorAll(".method-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".method-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedMethod = btn.dataset.method;
+          renderResults();
+        });
+      });
+
+      document.querySelectorAll(".question-options").forEach(group => {
+        group.querySelectorAll(".option-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (submitted) return;
+            const q = group.dataset.question;
+            answers[q] = btn.dataset.value;
+            group.querySelectorAll(".option-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+          });
+        });
+      });
+
+      function cool(T, minutes, k) {
+        return roomTemp + (T - roomTemp) * Math.exp(-k * minutes);
+      }
+      function mix(a, b, ma, mb) {
+        return (a * ma + b * mb) / (ma + mb);
+      }
+
+      function simulate(method) {
+        const T0 = Number(el.initialTemp.value);
+        const Tmilk = Number(el.milkTemp.value);
+        const mCoffee = 100;
+        const mMilk = Number(el.milkAmount.value);
+        const w = Number(el.waitMinutes.value);
+        const stir = Number(el.stirStrength.value) / 100;
+        const naturalK = 0.12;
+        const stirBonus = 0.08 * stir;
+
+        if (method === "before") {
+          const mixedStart = mix(T0, Tmilk, mCoffee, mMilk);
+          const afterWait = cool(mixedStart, w, naturalK);
+          return {
+            key: "before",
+            label: "先加牛奶",
+            startTemp: mixedStart,
+            finalTemp: afterWait,
+            explanation: "一開始先把牛奶加入咖啡，起始溫度立刻下降，但之後因為溫差變小，散熱速度也會變慢。"
+          };
+        }
+        if (method === "after") {
+          const cooledFirst = cool(T0, w, naturalK);
+          const mixedEnd = mix(cooledFirst, Tmilk, mCoffee, mMilk);
+          return {
+            key: "after",
+            label: "等一段時間後再加牛奶",
+            startTemp: T0,
+            middleTemp: cooledFirst,
+            finalTemp: mixedEnd,
+            explanation: "先讓高溫咖啡利用較大的溫差自然散熱，再加入較冷的牛奶，通常會得到更低的最終溫度。"
+          };
+        }
+        const stirred = cool(T0, w, naturalK + stirBonus);
+        return {
+          key: "stir",
+          label: "持續攪拌",
+          startTemp: T0,
+          finalTemp: stirred,
+          explanation: "攪拌可以增加熱交換，讓咖啡更快接觸空氣，但沒有像加牛奶那樣直接帶入較低溫的液體。"
+        };
+      }
+
+      function drinkableText(temp) {
+        return temp <= targetDrinkable ? "已達可飲用溫度" : "仍偏燙";
+      }
+
+      function tempBar(label, value, highlight=false) {
+        const pct = Math.max(0, Math.min(100, value));
+        return '<div class="tempbar ' + (highlight ? 'highlight' : '') + '"><div class="tempbar-head"><span>' + label + '</span><strong>' + value.toFixed(1) + ' °C</strong></div><div class="tempbar-track"><div class="tempbar-fill" style="width:' + pct + '%"></div></div></div>';
+      }
+
+      function getResults() {
+        const before = simulate("before");
+        const after = simulate("after");
+        const stir = simulate("stir");
+        const best = [before, after, stir].sort((a, b) => a.finalTemp - b.finalTemp)[0];
+        const active = selectedMethod === "before" ? before : selectedMethod === "after" ? after : stir;
+        return { before, after, stir, best, active };
+      }
+
+      function renderResults() {
+        const { before, after, stir, best, active } = getResults();
+        el.methodLabel.textContent = active.label;
+        el.finalTempValue.textContent = active.finalTemp.toFixed(1) + " °C";
+        el.drinkableText.textContent = drinkableText(active.finalTemp);
+        el.methodExplanation.textContent = active.explanation;
+
+        let bars = tempBar("起始", active.startTemp);
+        if (typeof active.middleTemp !== "undefined") bars += tempBar("等待後", active.middleTemp);
+        bars += tempBar("最終", active.finalTemp, true);
+        el.tempBars.innerHTML = bars;
+
+        const map = { before, after, stir };
+        ["before","after","stir"].forEach(key => {
+          const r = map[key];
+          el[key + "Temp"].textContent = r.finalTemp.toFixed(1) + "°C";
+          el[key + "State"].textContent = r.finalTemp <= targetDrinkable ? "可飲用範圍" : "仍偏燙";
+          el[key + "Best"].style.display = best.key === key ? "inline-block" : "none";
+          el[key + "Card"].classList.toggle("best", best.key === key);
+        });
+
+        if (submitted) submitAnswers();
+      }
+
+      function currentSettingsMatchQ1() {
+        return Number(el.initialTemp.value) === 80 &&
+               Number(el.milkTemp.value) === 8 &&
+               Number(el.milkAmount.value) === 20 &&
+               Number(el.waitMinutes.value) === 5 &&
+               Number(el.stirStrength.value) === 50;
+      }
+
+      function currentSettingsMatchQ3() {
+        return Number(el.milkAmount.value) === 0 &&
+               Number(el.waitMinutes.value) === 5;
+      }
+
+      function submitAnswers() {
+        const { best } = getResults();
+        const correct = {
+          q1: best.key === "before" ? "A" : best.key === "after" ? "B" : "C",
+          q2: "A",
+          q3: "C",
+          q4: "A",
+          q5: "B"
+        };
+
+        const explanations = {
+          q1: currentSettingsMatchQ1()
+            ? "在第1題指定條件下，模擬結果顯示最終溫度最低的方法是「" + best.label + "」。"
+            : "第1題建議先依題目設定：80°C、8°C、20 mL、5 分鐘、50% 後再作答；你目前的條件不完全符合。",
+          q2: "本題比較的是不同冷卻方式，因此操作變因是「冷卻方式」。",
+          q3: currentSettingsMatchQ3()
+            ? "在不加牛奶且等待 5 分鐘的限制下，模擬顯示強力攪拌最有可能讓最終溫度最低。"
+            : "第3題重點是牛奶量需為 0 mL、等待時間固定為 5 分鐘；強力攪拌通常最有利。",
+          q4: "若咖啡初始溫度更高，而其他條件不變，最終溫度通常也會更高。",
+          q5: "先保留較大的溫差可先快速散熱，再由較冷的牛奶進一步降溫，因此後加牛奶通常更有效。"
+        };
+
+        let score = 0;
+        submitted = true;
+
+        ["q1","q2","q3","q4","q5"].forEach(q => {
+          if (answers[q] === correct[q]) score += 20;
+          document.querySelectorAll('[data-question="' + q + '"] .option-btn').forEach(btn => {
+            const val = btn.dataset.value;
+            btn.classList.remove("active", "correct", "wrong");
+            if (val === correct[q]) btn.classList.add("correct");
+            if (answers[q] === val && val !== correct[q]) btn.classList.add("wrong");
+          });
+          el[q + "Feedback"].textContent = explanations[q];
+        });
+
+        el.scoreValue.textContent = score;
+        el.scoreSection.style.display = "block";
+      }
+
+      function clearAnswers() {
+        answers = { q1: "", q2: "", q3: "", q4: "", q5: "" };
+        submitted = false;
+        ["q1","q2","q3","q4","q5"].forEach(q => {
+          document.querySelectorAll('[data-question="' + q + '"] .option-btn').forEach(btn => {
+            btn.classList.remove("active", "correct", "wrong");
+          });
+          el[q + "Feedback"].textContent = "";
+        });
+        el.scoreSection.style.display = "none";
+      }
+
+      function resetAll() {
+        el.initialTemp.value = 65;
+        el.milkTemp.value = 4;
+        el.milkAmount.value = 0;
+        el.waitMinutes.value = 1;
+        el.stirStrength.value = 0;
+        bindSlider("initialTemp", "°C");
+        bindSlider("milkTemp", "°C");
+        bindSlider("milkAmount", "mL");
+        bindSlider("waitMinutes", "分鐘");
+        bindSlider("stirStrength", "%");
+        selectedMethod = "after";
+        document.querySelectorAll(".method-btn").forEach(b => b.classList.remove("active"));
+        document.querySelector('.method-btn[data-method="after"]').classList.add("active");
+        clearAnswers();
+        el.modeHint.textContent = "請先依左側題目條件自行調整右側模擬器，再根據結果作答。";
+        renderResults();
+      }
+
+      function initState() {
+        el.initialTemp.value = 65;
+        el.milkTemp.value = 4;
+        el.milkAmount.value = 0;
+        el.waitMinutes.value = 1;
+        el.stirStrength.value = 0;
+        bindSlider("initialTemp", "°C");
+        bindSlider("milkTemp", "°C");
+        bindSlider("milkAmount", "mL");
+        bindSlider("waitMinutes", "分鐘");
+        bindSlider("stirStrength", "%");
+        el.modeHint.textContent = "請先依左側題目條件自行調整右側模擬器，再根據結果作答。";
+      }
+
+      document.getElementById("simulateBtn").addEventListener("click", renderResults);
+      document.getElementById("submitBtn").addEventListener("click", submitAnswers);
+      document.getElementById("clearAnswersBtn").addEventListener("click", clearAnswers);
+      document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+      initState();
+      renderResults();
+    </script>
+  </div>
+</body>
+</html>
